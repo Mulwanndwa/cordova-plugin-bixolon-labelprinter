@@ -219,55 +219,7 @@ BixolonPrint.prototype.addHr = function(separator) {
  *
  * @param obj
  */
-BixolonPrint.prototype.addLine = function(obj) {
 
-  var rObj = {
-    text: '',
-    textAlign: this.TextAlign.LEFT,
-    textWidth: this.TextDimension.TD_0,
-    textHeight: this.TextDimension.TD_0,
-    fontType: this.FontType.A,
-    fontStyle: this.FontStyle.DEFAULT
-  };
-
-  if (typeof obj == 'string' || obj instanceof String) {
-    rObj.text = obj;
-  } else if (this._isObject(obj) && (typeof obj.text == 'string' || obj.text instanceof String)) {
-    for (var key in obj) {
-      if (obj.hasOwnProperty(key)) {
-        switch (key) {
-          case 'text':
-            rObj.text = obj[key];
-            break;
-          case 'align':
-          case 'textAlign':
-            rObj.textAlign = obj[key];
-            break;
-          case 'width':
-          case 'textWidth':
-            rObj.textWidth = obj[key];
-            break;
-          case 'height':
-          case 'textHeight':
-            rObj.textHeight = obj[key];
-            break;
-          case 'type':
-          case 'fontType':
-            rObj.fontType = obj[key];
-            break;
-          case 'style':
-          case 'fontStyle':
-            rObj.fontStyle = obj[key];
-            break;
-        }
-      }
-    }
-  } else {
-    throw new Error("BixolonPrint.addLine failure: text parameter not found!");
-  }
-
-  this.textLines.push(rObj);
-};
 
 /**
  *
@@ -377,33 +329,12 @@ BixolonPrint.prototype.printText = function(successCallback, errorCallback, conf
     };
   }
 
-  var printConfig = this.settings,
-    textLines = this.textLines;
-
-  this.textLines = [];
-  config = config || {};
-
-  if (!this._isObject(config)) {
-    throw new Error("BixolonPrint.printText failure: config parameter must be a object!");
-  }
-
-  if (config.lineFeed && parseInt(config.lineFeed) === config.lineFeed && config.lineFeed > 0) {
-    printConfig.lineFeed = config.lineFeed;
-  }
-
-  if (config.formFeed === false || config.formFeed === true) {
-    printConfig.formFeed = config.formFeed;
-  }
-
-  if (config.codePage && parseInt(config.codePage) >= 0) {
-    printConfig.codePage = config.codePage;
-  }
-
+ 
   exec(
     successCallback,
     errorCallback,
     "BixolonPrint",
-    "printText", [textLines, printConfig]
+    "printText", []
   );
 };
 
@@ -605,6 +536,27 @@ BixolonPrint.prototype.reconnect = function(data, successCallback, errorCallback
     errorCallback,
     "BixolonPrint",
     "reconnect", [data]
+  );
+};
+
+BixolonPrint.prototype.addLine = function(data, successCallback, errorCallback) {
+  if (!this._isFunction(successCallback)) {
+    successCallback = function(response) {
+      console.log('BixolonPrint.reconnect success: ' + response);
+    };
+  }
+
+  if (!this._isFunction(errorCallback)) {
+    errorCallback = function(error) {
+      console.error('BixolonPrint.reconnect failure: ' + error);
+    };
+  }
+  console.log("data",data)
+  exec(
+    successCallback,
+    errorCallback,
+    "BixolonPrint",
+    "drawText", [data]
   );
 };
 
