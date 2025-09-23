@@ -84,7 +84,7 @@ public class BixolonPrint extends CordovaPlugin {
     public static final String ACTION_RECONNECT = "reconnect";
     public static final String ACTION_DISCONNECT = "disconnect";
     public static final String ACTION_STOP_CONNECTION_LISTENER = "stopConnectionListener";
-
+    public static final String ACTION_PRINT_DRAW = "drawText";
     // Alignment string
     public static final String ALIGNMENT_LEFT = "LEFT";
     public static final String ALIGNMENT_CENTER = "CENTER";
@@ -209,31 +209,64 @@ public class BixolonPrint extends CordovaPlugin {
         this.lastActionArgs = args;
         boolean isConnected = mBixolonLabelPrinter.isConnected();
         Log.i(TAG, "action: " + action);
-        Log.i(TAG,  "Data"+args);
+
        if (ACTION_PRINT_TEXT.equals(action)) {
-            JSONObject printConfig = args.optJSONObject(1);
-            this.optAutoConnect = printConfig.optBoolean("autoConnect");
-            this.optToastMessage = printConfig.optBoolean("toastMessage");
            if (isConnected) {
-               Log.i(TAG,  "Data"+args);
-               //this.cbContext.success("Device is connected !");
-//               mBixolonLabelPrinter.drawText("Mpho Mulwanndwa Testing"
-//                       , 100
-//                       , 80
-//                       , BixolonLabelPrinter.FONT_SIZE_10
-//                       , 1
-//                       , 1
-//                       , 0
-//                       , BixolonLabelPrinter.ROTATION_90_DEGREES
-//                       , false
-//                       , true
-//                       , BixolonLabelPrinter.TEXT_ALIGNMENT_LEFT);
-//
-//
-//               mBixolonLabelPrinter.print(1,1);
+               this.cbContext.success("Device is connected !");
+//               mBixolonLabelPrinter.print(1, 1);
 //               mBixolonLabelPrinter.endTransactionPrint();
+               Log.i(TAG, "BixolonPrint - Done");
+           }else{
+               this.cbContext.error("Printer failed!");
            }
-        } else if (ACTION_PRINT_1D_BARCODE.equals(action)) {
+        } else if (ACTION_PRINT_DRAW.equals(action)) {
+           JSONObject printConfig = args.optJSONObject(0);
+           String customer_name = printConfig.getString("customer_name");
+           String customer_phone = printConfig.getString("customer_phone");
+           String merchant = printConfig.getString("merchant");
+           String contact = printConfig.getString("contact");
+           String address = printConfig.getString("address");
+           String order_id = printConfig.getString("order_id");
+           String date = printConfig.getString("date");
+           if (isConnected) {
+               mBixolonLabelPrinter.setAutoCutter(true, 1);
+               mBixolonLabelPrinter.drawText("  ", 0, 1200, BixolonLabelPrinter.FONT_SIZE_15, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, true, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+               mBixolonLabelPrinter.drawText("  "+merchant, 50, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, true, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+               mBixolonLabelPrinter.drawText("  Customer: "+customer_name, 100, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, true, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+               mBixolonLabelPrinter.drawQrCode("  "+order_id, 50, 300, BixolonLabelPrinter.QR_CODE_MODEL2, BixolonLabelPrinter.ECC_LEVEL_15, 8, BixolonLabelPrinter.ROTATION_270_DEGREES);
+
+               //mBixolonLabelPrinter.drawText("", 160, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, false, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+              // mBixolonLabelPrinter.drawText("", 160, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, false, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+
+               //mBixolonLabelPrinter.drawText("", 160, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, false, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+              // mBixolonLabelPrinter.drawText("", 190, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, false, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+               mBixolonLabelPrinter.drawText("  Order Number:       "+order_id, 190, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, false, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+               mBixolonLabelPrinter.drawText("  Order Date:         "+date, 240, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, false, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+
+               // mBixolonLabelPrinter.draw1dBarcode(order_id, 160, 850, BixolonLabelPrinter.BARCODE_CODE128, 2, 10, 60, BixolonLabelPrinter.ROTATION_270_DEGREES, BixolonLabelPrinter.HRI_NOT_PRINTED, 0);
+               mBixolonLabelPrinter.drawText("  Customer Cellphone: "+customer_phone, 290, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, false, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+               mBixolonLabelPrinter.drawText("  Merchant:           "+merchant, 350, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, false, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+               mBixolonLabelPrinter.drawText("  Merchant Contact:   "+contact, 400, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, false, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+               mBixolonLabelPrinter.drawText("  From:", 450, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, true, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+               mBixolonLabelPrinter.drawText("  "+address, 500, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, false, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+
+               mBixolonLabelPrinter.drawText("  To:", 550, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, true, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+               mBixolonLabelPrinter.drawText("  "+customer_name+" - "+customer_phone, 600, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, false, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+               mBixolonLabelPrinter.drawText("  Sign: ____________________________", 650, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, false, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+               mBixolonLabelPrinter.drawText("  Date: ____________________________", 700, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, false, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+               mBixolonLabelPrinter.drawText("  Time: ____________________________", 750, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, false, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+               //mBixolonLabelPrinter.drawText(order_id, 360, 1200, BixolonLabelPrinter.FONT_SIZE_12, 1, 1, 0, BixolonLabelPrinter.ROTATION_270_DEGREES, false, false, BixolonLabelPrinter.TEXT_ALIGNMENT_NONE);
+              // mBixolonLabelPrinter.drawQrCode(order_id, 580, 700, BixolonLabelPrinter.QR_CODE_MODEL2, BixolonLabelPrinter.ECC_LEVEL_15, 8, BixolonLabelPrinter.ROTATION_270_DEGREES);
+
+
+               mBixolonLabelPrinter.print(1, 1);
+               mBixolonLabelPrinter.endTransactionPrint();
+
+           }else{
+               this.cbContext.error("Printer failed!");
+           }
+
+       } else if (ACTION_PRINT_1D_BARCODE.equals(action)) {
             JSONObject printConfig = args.optJSONObject(1);
             this.optAutoConnect = printConfig.optBoolean("autoConnect");
             this.optToastMessage = printConfig.optBoolean("toastMessage");
@@ -326,6 +359,9 @@ public class BixolonPrint extends CordovaPlugin {
             }
         }
     };
-
+    private int convert203To300DPI(int value) {
+        if (mBixolonLabelPrinter.getPrinterDpi() == 2) return value;
+        else return (int) (((float) value / 203.0f) * 300);
+    }
 
 }
